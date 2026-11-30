@@ -17,7 +17,10 @@ table.lp-table thead th:first-child { border-top-left-radius:10px;
 }
 table.lp-table thead th:last-child { border-top-right-radius:10px;
 }
-table.lp-table tbody td { vertical-align:middle; padding:12px 14px; text-align:center;
+table.lp-table tbody td { vertical-align:middle; padding:12px 14px; text-align:left;
+}
+/* the button column (and the "No lecturers found" line) stay centred */
+.lms-main table.lp-table thead th:last-child, table.lp-table tbody td:last-child { text-align:center;
 }
 table.lp-table tbody tr:nth-child(even) { background:#f8fafc;
 }

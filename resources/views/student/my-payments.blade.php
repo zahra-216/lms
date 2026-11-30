@@ -22,13 +22,15 @@ table.marks-table { border-collapse:separate; border-spacing:0; width:100%;
 }
 table.marks-table thead th {
         background:#012147; color:#fff; font-weight:600; border:none;
-        padding:12px 10px; text-align:center; white-space:nowrap;
+        padding:12px 10px; text-align:left; white-space:nowrap;
 }
 table.marks-table thead th:first-child { border-top-left-radius:10px;
 }
 table.marks-table thead th:last-child { border-top-right-radius:10px;
 }
-table.marks-table tbody td { vertical-align:middle; padding:10px; text-align:center; font-size:14px;
+table.marks-table tbody td { vertical-align:middle; padding:10px; text-align:left; font-size:14px;
+}
+table.marks-table tbody td.empty-state { text-align:center;
 }
 table.marks-table tbody tr:nth-child(even) { background:#f8fafc;
 }

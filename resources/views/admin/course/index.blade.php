@@ -12,7 +12,10 @@ table.course-table thead th:first-child { border-top-left-radius:10px;
 }
 table.course-table thead th:last-child { border-top-right-radius:10px;
 }
-table.course-table tbody td { vertical-align:middle; padding:12px 14px; text-align:center;
+table.course-table tbody td { vertical-align:middle; padding:12px 14px; text-align:left;
+}
+/* the buttons column stays centred under its heading */
+.lms-main table.course-table thead th:last-child, table.course-table tbody td:last-child { text-align:center;
 }
 table.course-table tbody tr:nth-child(even) { background:#f8fafc;
 }

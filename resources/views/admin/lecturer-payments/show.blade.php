@@ -29,13 +29,16 @@ table.history { width:100%; border-collapse:separate; border-spacing:0;
 }
 table.history thead th {
         background:#012147; color:#fff; padding:12px 10px; font-size:13px; font-weight:600;
-        text-align:center; white-space:nowrap;
+        text-align:left; white-space:nowrap;
 }
 table.history thead th:first-child { border-top-left-radius:10px;
 }
 table.history thead th:last-child { border-top-right-radius:10px;
 }
-table.history tbody td { padding:10px; text-align:center; font-size:13px; vertical-align:middle;
+table.history tbody td { padding:10px; text-align:left; font-size:13px; vertical-align:middle;
+}
+/* the buttons column stays centred under its heading */
+.lms-main table.history thead th:last-child, table.history tbody td:last-child { text-align:center;
 }
 table.history tbody tr:nth-child(even) { background:#f8fafc;
 }
