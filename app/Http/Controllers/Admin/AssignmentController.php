@@ -49,7 +49,7 @@ class AssignmentController extends Controller
             return back()->with('error', 'Already submitted');
         }
 
-        $filePath = $request->file('file')->store('submissions', 'public');
+        $filePath = \App\Support\UploadNames::store($request->file('file'), 'submissions');
 
         AssignmentSubmission::create([
             'assignment_id' => $request->assignment_id,
@@ -113,7 +113,7 @@ class AssignmentController extends Controller
         $data['late_penalty'] = $data['late_penalty'] ?? 0;
 
         if ($request->hasFile('assignment_file')) {
-            $data['file_path'] = $request->file('assignment_file')->store('assignments', 'public');
+            $data['file_path'] = \App\Support\UploadNames::store($request->file('assignment_file'), 'assignments');
         }
         unset($data['assignment_file']);
 
@@ -154,7 +154,7 @@ class AssignmentController extends Controller
         $data['late_penalty'] = $data['late_penalty'] ?? 0;
 
         if ($request->hasFile('assignment_file')) {
-            $data['file_path'] = $request->file('assignment_file')->store('assignments', 'public');
+            $data['file_path'] = \App\Support\UploadNames::store($request->file('assignment_file'), 'assignments');
         } else {
             unset($data['file_path']);
         }
@@ -212,7 +212,7 @@ class AssignmentController extends Controller
         }
 
         $submission->update([
-            'file' => $request->file('file')->store('submissions', 'public'),
+            'file' => \App\Support\UploadNames::store($request->file('file'), 'submissions'),
             'submitted_at' => now(),
         ]);
 

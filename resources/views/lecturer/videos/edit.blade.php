@@ -61,7 +61,7 @@ Edit Video
                 <label class="form-label">Replace Video File (optional)</label>
                 <input type="file" name="video_file" class="form-control" accept="video/*">
                 @if($video->video_path)
-                    <small class="text-muted">Current: {{ basename($video->video_path) }}</small>
+                    <small class="text-muted">Current: {{ \App\Support\UploadNames::downloadName($video->video_path, $video->title) }}</small>
                 @endif
             </div>
 

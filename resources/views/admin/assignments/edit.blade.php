@@ -78,8 +78,8 @@ Edit Assignment
                 @if($assignment->file_path)
                     <div class="current-file">
                         Current file:
-                        <a href="{{ Storage::disk('public')->url($assignment->file_path) }}" target="_blank">
-                            {{ basename($assignment->file_path) }}
+                        <a href="{{ Storage::disk('public')->url($assignment->file_path) }}"{{ \App\Support\UploadNames::linkAttribute($assignment->file_path, $assignment->title) }} target="_blank">
+                            {{ \App\Support\UploadNames::downloadName($assignment->file_path, $assignment->title) }}
                         </a>
                     </div>
                 @endif

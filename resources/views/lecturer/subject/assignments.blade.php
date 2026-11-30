@@ -149,7 +149,7 @@ table.sub-table tbody tr:hover { background:#fff;
                 <p class="desc-text">{{ $assignment->description ?? 'No description provided.' }}</p>
 
                 @if($assignment->file_path)
-                    <a href="{{ asset('storage/' . $assignment->file_path) }}" target="_blank" class="attach-link">
+                    <a href="{{ asset('storage/' . $assignment->file_path) }}"{{ \App\Support\UploadNames::linkAttribute($assignment->file_path, $assignment->title) }} target="_blank" class="attach-link">
                         <i class="bi bi-paperclip"></i> View Attachment
                     </a>
                 @endif
@@ -213,7 +213,7 @@ table.sub-table tbody tr:hover { background:#fff;
                                             <td>{{ $submission->comment ?? '-' }}</td>
                                             <td>
                                                 @if($submission->file)
-                                                    <a href="{{ asset('storage/' . $submission->file) }}" target="_blank" class="icon-btn" title="View">
+                                                    <a href="{{ asset('storage/' . $submission->file) }}"{{ \App\Support\UploadNames::linkAttribute($submission->file, trim(($submission->student->registration_no ?? '').' '.$assignment->title)) }} target="_blank" class="icon-btn" title="View">
                                                         <i class="bi bi-download"></i>
                                                     </a>
                                                 @else

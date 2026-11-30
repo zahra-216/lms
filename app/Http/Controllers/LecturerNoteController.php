@@ -25,7 +25,7 @@ class LecturerNoteController extends Controller
         ]);
 
         if ($request->hasFile('file_path')) {
-            $validated['file_path'] = $request->file('file_path')->store('notes', 'public');
+            $validated['file_path'] = \App\Support\UploadNames::store($request->file('file_path'), 'notes');
         }
 
         $validated['subject_id'] = $subject->id;
@@ -58,7 +58,7 @@ class LecturerNoteController extends Controller
             if ($note->file_path) {
                 Storage::disk('public')->delete($note->file_path);
             }
-            $validated['file_path'] = $request->file('file_path')->store('notes', 'public');
+            $validated['file_path'] = \App\Support\UploadNames::store($request->file('file_path'), 'notes');
         } else {
             $validated['file_path'] = $note->file_path;
         }
@@ -85,6 +85,6 @@ class LecturerNoteController extends Controller
         abort_unless($note->file_path && \Illuminate\Support\Facades\Storage::disk('public')->exists($note->file_path), 404,
             'This file is no longer available. Please tell your lecturer or the campus office.');
 
-        return Storage::disk('public')->download($note->file_path);
+        return Storage::disk('public')->download($note->file_path, \App\Support\UploadNames::downloadName($note->file_path, $note->title));
     }
 }

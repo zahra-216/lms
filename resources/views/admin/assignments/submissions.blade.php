@@ -61,7 +61,7 @@ Assignment Submissions
                         </td>
 
                         <td>
-                            <a href="{{ asset('storage/'.$sub->file) }}"
+                            <a href="{{ asset('storage/'.$sub->file) }}"{{ \App\Support\UploadNames::linkAttribute($sub->file, trim(($sub->student->registration_no ?? '').' '.$assignment->title)) }}
                                target="_blank"
                                class="download-btn">
                                ⬇ Download

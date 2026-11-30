@@ -34,7 +34,7 @@ class LecturerAssignmentController extends Controller
         $validated['late_penalty'] = $validated['late_penalty'] ?? 0;
 
         if ($request->hasFile('assignment_file')) {
-            $validated['file_path'] = $request->file('assignment_file')->store('assignments', 'public');
+            $validated['file_path'] = \App\Support\UploadNames::store($request->file('assignment_file'), 'assignments');
         }
 
         unset($validated['assignment_file']);
@@ -70,7 +70,7 @@ class LecturerAssignmentController extends Controller
         $validated['late_penalty'] = $validated['late_penalty'] ?? 0;
 
         if ($request->hasFile('assignment_file')) {
-            $validated['file_path'] = $request->file('assignment_file')->store('assignments', 'public');
+            $validated['file_path'] = \App\Support\UploadNames::store($request->file('assignment_file'), 'assignments');
         } else {
             unset($validated['file_path']);
         }

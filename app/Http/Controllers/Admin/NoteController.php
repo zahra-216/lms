@@ -34,8 +34,7 @@ class NoteController extends Controller
         ]);
 
         if($request->hasFile('file_path')){
-            $validated['file_path'] = $request->file('file_path')
-                ->store('notes','public');
+            $validated['file_path'] = \App\Support\UploadNames::store($request->file('file_path'), 'notes');
         }
 
         $validated['subject_id'] = $subject->id;
@@ -70,7 +69,7 @@ class NoteController extends Controller
             }
 
             $validated['file_path'] =
-                $request->file('file_path')->store('notes','public');
+                \App\Support\UploadNames::store($request->file('file_path'), 'notes');
         } else {
             $validated['file_path'] = $note->file_path;
         }
@@ -98,6 +97,6 @@ class NoteController extends Controller
             'This file is no longer available. Please tell your lecturer or the campus office.');
 
         return Storage::disk('public')
-            ->download($note->file_path);
+            ->download($note->file_path, \App\Support\UploadNames::downloadName($note->file_path, $note->title));
     }
 }

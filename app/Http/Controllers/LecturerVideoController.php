@@ -28,7 +28,7 @@ class LecturerVideoController extends Controller
             if (!$request->hasFile('video_file')) {
                 return back()->withErrors(['video_file' => 'Please upload a video file.'])->withInput();
             }
-            $validated['video_path'] = $request->file('video_file')->store('videos', 'public');
+            $validated['video_path'] = \App\Support\UploadNames::store($request->file('video_file'), 'videos');
             $validated['video_url'] = null;
         } else {
             if (!$request->filled('video_url')) {
@@ -68,7 +68,7 @@ class LecturerVideoController extends Controller
                 if ($video->video_path) {
                     Storage::disk('public')->delete($video->video_path);
                 }
-                $validated['video_path'] = $request->file('video_file')->store('videos', 'public');
+                $validated['video_path'] = \App\Support\UploadNames::store($request->file('video_file'), 'videos');
             } else {
                 $validated['video_path'] = $video->video_path;
             }

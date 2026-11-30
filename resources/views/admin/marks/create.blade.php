@@ -64,7 +64,7 @@ table.marks-entry-table tbody tr:hover { background:#eef2f9;
                     <td>{{ $sub->student->registration_no ?? '-' }}</td>
                     <td>
                         @if($sub->file)
-                            <a href="{{ asset('storage/'.$sub->file) }}" target="_blank"><i class="bi bi-download"></i> View</a>
+                            <a href="{{ asset('storage/'.$sub->file) }}"{{ \App\Support\UploadNames::linkAttribute($sub->file, trim(($sub->student->registration_no ?? '').' '.($assignment->title ?? 'submission'))) }} target="_blank"><i class="bi bi-download"></i> View</a>
                         @else
                             <span class="text-muted">No file</span>
                         @endif

@@ -57,7 +57,7 @@ Edit Note
                 <label class="form-label">Replace File (optional)</label>
                 <input type="file" name="file_path" class="form-control">
                 @if($note->file_path)
-                    <small class="text-muted">Current: {{ basename($note->file_path) }}</small>
+                    <small class="text-muted">Current: {{ \App\Support\UploadNames::downloadName($note->file_path, $note->title) }}</small>
                 @endif
             </div>
 

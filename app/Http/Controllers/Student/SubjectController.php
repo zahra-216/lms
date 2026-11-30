@@ -40,7 +40,7 @@ class SubjectController extends Controller
             abort(404, 'This file is no longer available. Please tell your lecturer or the campus office.');
         }
 
-        return response()->download($filePath);
+        return response()->download($filePath, \App\Support\UploadNames::downloadName($note->file_path, $note->title));
     }
  public function profile()
 {
@@ -73,7 +73,7 @@ public function downloadAssignment($id)
         abort(404, 'This file is no longer available. Please tell your lecturer or the campus office.');
     }
 
-    return response()->download($filePath);
+    return response()->download($filePath, \App\Support\UploadNames::downloadName($assignment->file_path, $assignment->title));
 }
 
 

@@ -135,7 +135,7 @@
                 <p class="desc-text">{{ $assignment->description ?? 'No description provided.' }}</p>
 
                 @if($assignment->file_path)
-                    <a href="{{ asset('storage/' . $assignment->file_path) }}" target="_blank" class="attach-link">
+                    <a href="{{ asset('storage/' . $assignment->file_path) }}"{{ \App\Support\UploadNames::linkAttribute($assignment->file_path, $assignment->title) }} target="_blank" class="attach-link">
                         <i class="bi bi-paperclip"></i> View Attachment
                     </a>
                 @endif
@@ -167,7 +167,7 @@
                     <div class="submission-box {{ $isLate ? 'submission-late' : 'submission-ontime' }}">
                         <div><i class="bi bi-check-circle-fill"></i> Submitted on {{ $submission->submitted_at->format('d M Y, h:i A') }}</div>
                         <div class="mt-1"><strong>{{ $isLate ? 'Late by ' . $durationText : 'Early by ' . $durationText }}</strong></div>
-                        <div class="mt-1"><a href="{{ asset('storage/' . $submission->file) }}" target="_blank">View my submission</a></div>
+                        <div class="mt-1"><a href="{{ asset('storage/' . $submission->file) }}"{{ \App\Support\UploadNames::linkAttribute($submission->file, $assignment->title) }} target="_blank">View my submission</a></div>
 
                         @if(now()->lte($assignment->due_date))
                             <div class="sub-actions">
