@@ -126,6 +126,16 @@ Add Lecture Records
             </div>
 
             <div class="mb-3">
+                <label class="form-label" for="class_type">Class type</label>
+                <select name="class_type" id="class_type" class="form-select" required>
+                    <option value="">Choose Online or Physical...</option>
+                    @foreach (\App\Support\LecturerClassCounts::TYPES as $value => $label)
+                        <option value="{{ $value }}" @selected(old('class_type') === $value)>{{ $label }}</option>
+                    @endforeach
+                </select>
+            </div>
+
+            <div class="mb-3">
                 <label class="form-label">Date</label>
                 <input type="date" name="date" class="form-control" value="{{ old('date') }}" max="{{ date('Y-m-d') }}">
             </div>

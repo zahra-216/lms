@@ -87,6 +87,7 @@ table.lr-table tbody tr:hover { background:#eef2f9;
                     <th>End</th>
                     <th>Duration</th>
                     <th>Lecturer</th>
+                    <th>Type</th>
                     <th>Content Covered</th>
                     <th>Status</th>
                     <th>Remarks</th>
@@ -114,6 +115,7 @@ table.lr-table tbody tr:hover { background:#eef2f9;
                         <td>{{ $first->end_time ? \Carbon\Carbon::parse($first->end_time)->format('h:i A') : '-' }}</td>
                         <td>{{ $first->duration ?? '-' }}</td>
                         <td>{{ $first->lecturer->name ?? '-' }}</td>
+                        <td>{{ \App\Support\LecturerClassCounts::TYPES[$first->class_type] ?? 'Not marked' }}</td>
                         <td>{{ $first->content_covered ?? '-' }}</td>
                         <td>
                             @if($first->content_covered && $first->date)
@@ -140,7 +142,7 @@ table.lr-table tbody tr:hover { background:#eef2f9;
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="10" class="text-center text-muted">No lecture records yet.</td></tr>
+                    <tr><td colspan="11" class="text-center text-muted">No lecture records yet.</td></tr>
                 @endforelse
             </tbody>
         </table>

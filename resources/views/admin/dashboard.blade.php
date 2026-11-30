@@ -93,6 +93,8 @@ Dashboard
                 <a href="{{ route('admin.certificates.index') }}"><i class="bi bi-patch-check"></i> Certificates</a>
             </div>
 
+            @include('admin.partials.lecturer-classes')
+
             <div class="card-box">
                 <h3 class="section-title"><i class="bi bi-activity text-success"></i> This week</h3>
                 <div class="d-flex justify-content-between py-2 border-bottom"><span class="text-muted">Assignment submissions</span><strong>{{ $newSubmissions }}</strong></div>

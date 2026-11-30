@@ -13,7 +13,9 @@ class LectureRecord extends Model
     protected $fillable = [
         'subject_id',
         'lecturer_id',
+        'class_type',
         'content_covered',
+        'remarks',
         'date',
         'start_time',
         'end_time',

@@ -23,6 +23,7 @@ class LectureRecordController extends Controller
                 $r->start_time,
                 $r->end_time,
                 $r->lecturer_id,
+                $r->class_type,
                 trim($r->content_covered ?? ''),
                 trim($r->remarks ?? ''),
             ]);
@@ -54,19 +55,23 @@ class LectureRecordController extends Controller
             'subject_ids' => 'required|array|min:1',
             'subject_ids.*' => 'exists:subjects,id',
             'lecturer_id' => 'nullable|exists:lecturers,id',
+            'class_type' => 'required|in:online,physical',
             'content_covered' => 'nullable|string',
+            'remarks' => 'nullable|string',
             'date' => 'nullable|date',
             'start_time' => 'nullable|date_format:H:i',
             'end_time' => 'nullable|date_format:H:i|after:start_time',
         ], [
             'end_time.after' => 'End time must be after start time.',
             'subject_ids.required' => 'Select at least one module.',
+            'class_type.required' => 'Choose the class type: Online or Physical.',
         ]);
 
         foreach ($data['subject_ids'] as $subjectId) {
             LectureRecord::create([
                 'subject_id' => $subjectId,
                 'lecturer_id' => $data['lecturer_id'] ?? null,
+                'class_type' => $data['class_type'],
                 'content_covered' => $data['content_covered'] ?? null,
                 'date' => $data['date'] ?? null,
                 'start_time' => $data['start_time'] ?? null,
@@ -123,6 +128,7 @@ class LectureRecordController extends Controller
 
         $shared = [
             'lecturer_id' => $data['lecturer_id'] ?? null,
+            'class_type' => $data['class_type'],
             'content_covered' => $data['content_covered'] ?? null,
             'date' => $data['date'] ?? null,
             'start_time' => $data['start_time'] ?? null,
@@ -175,6 +181,7 @@ class LectureRecordController extends Controller
             'subject_ids' => 'nullable|array',
             'subject_ids.*' => 'exists:subjects,id',
             'lecturer_id' => 'nullable|exists:lecturers,id',
+            'class_type' => 'required|in:online,physical',
             'content_covered' => 'nullable|string',
             'remarks' => 'nullable|string',
             'date' => 'nullable|date',
@@ -182,6 +189,7 @@ class LectureRecordController extends Controller
             'end_time' => 'nullable|date_format:H:i|after:start_time',
         ], [
             'end_time.after' => 'End time must be after start time.',
+            'class_type.required' => 'Choose the class type: Online or Physical.',
         ]);
     }
 

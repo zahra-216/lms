@@ -10,6 +10,7 @@ use App\Models\Faculty;
 use App\Models\Lecturer;
 use App\Models\Student;
 use App\Models\Subject;
+use App\Support\LecturerClassCounts;
 
 class DashboardController extends Controller
 {
@@ -24,6 +25,7 @@ class DashboardController extends Controller
 
         return view('admin.dashboard', [
             'stats' => $stats,
+            'lecturerClasses' => LecturerClassCounts::all(),
             'recentStudents' => Student::with('course')->latest()->take(6)->get(),
             'newSubmissions' => AssignmentSubmission::where('created_at', '>=', now()->subDays(7))->count(),
         ]);
