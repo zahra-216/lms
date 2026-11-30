@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Course;
 use App\Models\Faculty;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class CourseController extends Controller
 {
@@ -36,11 +37,10 @@ class CourseController extends Controller
 
         $data = $request->all();
 
-        // ✅ Store image directly in public/storage/courses (Windows friendly)
         if ($request->hasFile('image')) {
             $file = $request->file('image');
             $filename = time() . '_' . $file->getClientOriginalName();
-            $file->move(public_path('storage/courses'), $filename);
+            $file->storeAs('courses', $filename, 'public');
             $data['image'] = $filename;
         }
 
@@ -74,13 +74,13 @@ class CourseController extends Controller
 
         if ($request->hasFile('image')) {
             // Delete old image if exists
-            if ($course->image && file_exists(public_path('storage/courses/' . $course->image))) {
-                unlink(public_path('storage/courses/' . $course->image));
+            if ($course->image) {
+                Storage::disk('public')->delete('courses/' . $course->image);
             }
 
             $file = $request->file('image');
             $filename = time() . '_' . $file->getClientOriginalName();
-            $file->move(public_path('storage/courses'), $filename);
+            $file->storeAs('courses', $filename, 'public');
             $data['image'] = $filename;
         }
 
@@ -95,8 +95,8 @@ class CourseController extends Controller
         $course = Course::findOrFail($id);
 
         // Delete image if exists
-        if ($course->image && file_exists(public_path('storage/courses/' . $course->image))) {
-            unlink(public_path('storage/courses/' . $course->image));
+        if ($course->image) {
+            Storage::disk('public')->delete('courses/' . $course->image);
         }
 
         $course->delete();

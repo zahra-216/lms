@@ -82,6 +82,9 @@ class LecturerNoteController extends Controller
 
     public function download(Note $note)
     {
+        abort_unless($note->file_path && \Illuminate\Support\Facades\Storage::disk('public')->exists($note->file_path), 404,
+            'This file is no longer available. Please tell your lecturer or the campus office.');
+
         return Storage::disk('public')->download($note->file_path);
     }
 }

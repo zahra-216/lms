@@ -40,7 +40,7 @@ class FacultyController extends Controller
             $filename = time().'.'.$file->getClientOriginalExtension();
 
             // store in storage/app/public/faculty
-            $file->storeAs('public/faculty', $filename);
+            $file->storeAs('faculty', $filename, 'public');
 
             $faculty->image = $filename;
         }
@@ -74,14 +74,14 @@ class FacultyController extends Controller
         if ($request->hasFile('image')) {
 
             // delete old image
-            if ($faculty->image && Storage::exists('public/faculty/'.$faculty->image)) {
-                Storage::delete('public/faculty/'.$faculty->image);
+            if ($faculty->image && Storage::disk('public')->exists('faculty/'.$faculty->image)) {
+                Storage::disk('public')->delete('faculty/'.$faculty->image);
             }
 
             $file = $request->file('image');
             $filename = time().'.'.$file->getClientOriginalExtension();
 
-            $file->storeAs('public/faculty', $filename);
+            $file->storeAs('faculty', $filename, 'public');
 
             $faculty->image = $filename;
         }
@@ -97,8 +97,8 @@ class FacultyController extends Controller
     {
         $faculty = Faculty::findOrFail($id);
 
-        if ($faculty->image && Storage::exists('public/faculty/'.$faculty->image)) {
-            Storage::delete('public/faculty/'.$faculty->image);
+        if ($faculty->image && Storage::disk('public')->exists('faculty/'.$faculty->image)) {
+            Storage::disk('public')->delete('faculty/'.$faculty->image);
         }
 
         $faculty->delete();

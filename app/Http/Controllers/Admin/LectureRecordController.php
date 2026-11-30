@@ -325,6 +325,9 @@ class LectureRecordController extends Controller
 
     public function reportsDownload(\App\Models\LectureRecordReport $report)
     {
+        abort_unless($report->file_path && \Illuminate\Support\Facades\Storage::disk('public')->exists($report->file_path), 404,
+            'This file is no longer available. Please tell your lecturer or the campus office.');
+
         return \Illuminate\Support\Facades\Storage::disk('public')->download(
             $report->file_path,
             basename($report->file_path)
