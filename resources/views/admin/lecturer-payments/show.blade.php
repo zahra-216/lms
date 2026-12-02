@@ -50,6 +50,8 @@ table.history tbody tr:hover { background:#eef2f9;
 }
 .badge-physical { background:#fef3c7; color:#92400e;
 }
+.prefill-note { display:flex; gap:10px; align-items:flex-start; background:#eff6ff; border:1px solid #bfdbfe; color:#1e3a8a; border-radius:10px; padding:10px 14px; margin-bottom:18px; font-size:13px; text-align:left;
+}
 .due-positive { color:#dc2626; font-weight:700;
 }
 .due-zero { color:#16a34a; font-weight:700;
@@ -84,6 +86,23 @@ table.history { display:block; overflow-x:auto; white-space:nowrap;
     <div class="card-box">
         <h5><i class="bi bi-plus-circle"></i> Add Payment Record</h5>
 
+        @if ($prefill)
+            <div class="prefill-note">
+                <i class="bi bi-info-circle"></i>
+                <span>Filled from the dashboard: <strong>{{ $prefill['count'] }} {{ strtolower(\App\Support\LecturerClassCounts::TYPES[$prefill['type']]) }} {{ $prefill['count'] === 1 ? 'class' : 'classes' }}</strong>,
+                    <strong>{{ $prefill['hours'] + 0 }} hours</strong>
+                    {{ $prefill['since'] ? 'since '.$prefill['since']->format('d M Y') : '(no payment yet)' }}.
+                    You can change these values before saving.</span>
+            </div>
+        @endif
+
+        @php
+            $typeValue = old('type_of_lecture', $prefill['type'] ?? 'online');
+            $hoursValue = old('total_hours', $prefill ? $prefill['hours'] + 0 : '');
+            $payType = old('payment_type', 'per_month');
+            $oldCourses = array_map('intval', (array) old('course_ids', []));
+        @endphp
+
         <form method="POST" action="{{ route('admin.lecturer-payments.store', $lecturer->id) }}">
             @csrf
 
@@ -91,7 +110,7 @@ table.history { display:block; overflow-x:auto; white-space:nowrap;
             <div class="course-pills">
                 @foreach($courses as $course)
                     <label class="course-pill">
-                        <input type="checkbox" name="course_ids[]" value="{{ $course->id }}">
+                        <input type="checkbox" name="course_ids[]" value="{{ $course->id }}" @checked(in_array($course->id, $oldCourses, true))>
                         {{ $course->name }}
                     </label>
                 @endforeach
@@ -101,52 +120,52 @@ table.history { display:block; overflow-x:auto; white-space:nowrap;
                 <div class="col-md-2">
                     <label class="form-label">Type of Lecture</label>
                     <select name="type_of_lecture" class="form-select" required>
-                        <option value="online">Online</option>
-                        <option value="physical">Physical</option>
+                        <option value="online" @selected($typeValue === 'online')>Online</option>
+                        <option value="physical" @selected($typeValue === 'physical')>Physical</option>
                     </select>
                 </div>
                 <div class="col-md-2">
                     <label class="form-label">Date</label>
-                    <input type="date" name="date" class="form-control" required>
+                    <input type="date" name="date" class="form-control" value="{{ old('date') }}" required>
                 </div>
                 <div class="col-md-2">
                     <label class="form-label">Total Hours</label>
-                    <input type="number" step="0.01" name="total_hours" class="form-control">
+                    <input type="number" step="0.01" min="0" name="total_hours" class="form-control" value="{{ $hoursValue }}">
                 </div>
                 <div class="col-md-2">
                     <label class="form-label">Payment Type</label>
                     <select name="payment_type" class="form-select" required>
-                        <option value="per_month">Per Month</option>
-                        <option value="per_hour">Per Hour</option>
-                        <option value="per_day">Per Day</option>
+                        <option value="per_month" @selected($payType === 'per_month')>Per Month</option>
+                        <option value="per_hour" @selected($payType === 'per_hour')>Per Hour</option>
+                        <option value="per_day" @selected($payType === 'per_day')>Per Day</option>
                     </select>
                 </div>
                 <div class="col-md-2">
                     <label class="form-label">Rate Amount</label>
-                    <input type="number" step="0.01" name="rate_amount" class="form-control" required>
+                    <input type="number" step="0.01" name="rate_amount" class="form-control" value="{{ old('rate_amount') }}" required>
                 </div>
                 <div class="col-md-2">
                     <label class="form-label">Total Payment</label>
-                    <input type="number" step="0.01" name="total_payment" class="form-control" required>
+                    <input type="number" step="0.01" name="total_payment" class="form-control" value="{{ old('total_payment') }}" required>
                 </div>
             </div>
 
             <div class="row g-3 mb-3">
                 <div class="col-md-3">
                     <label class="form-label">Completed Payment</label>
-                    <input type="number" step="0.01" name="completed_payment" class="form-control">
+                    <input type="number" step="0.01" name="completed_payment" class="form-control" value="{{ old('completed_payment') }}">
                 </div>
                 <div class="col-md-3">
                     <label class="form-label">Paid Date</label>
-                    <input type="date" name="paid_date" class="form-control">
+                    <input type="date" name="paid_date" class="form-control" value="{{ old('paid_date') }}" required>
                 </div>
                 <div class="col-md-3">
                     <label class="form-label">Invoice No</label>
-                    <input type="text" name="invoice_no" class="form-control">
+                    <input type="text" name="invoice_no" class="form-control" value="{{ old('invoice_no') }}">
                 </div>
                 <div class="col-md-3">
                     <label class="form-label">Remarks</label>
-                    <input type="text" name="remarks" class="form-control">
+                    <input type="text" name="remarks" class="form-control" value="{{ old('remarks') }}">
                 </div>
             </div>
 

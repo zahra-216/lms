@@ -64,7 +64,7 @@ Edit Payment
             <input type="number" step="0.01" name="completed_payment" class="form-control" value="{{ $payment->completed_payment }}">
 
             <label class="form-label">Paid Date</label>
-            <input type="date" name="paid_date" class="form-control" value="{{ $payment->paid_date }}">
+            <input type="date" name="paid_date" class="form-control" value="{{ old('paid_date', $payment->paid_date) }}" required>
 
             <label class="form-label">Invoice No</label>
             <input type="text" name="invoice_no" class="form-control" value="{{ $payment->invoice_no }}">

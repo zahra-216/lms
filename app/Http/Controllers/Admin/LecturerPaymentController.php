@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Lecturer;
 use App\Models\LecturerPayment;
 use App\Models\Course;
+use App\Support\LecturerClassCounts;
 use Illuminate\Http\Request;
 
 class LecturerPaymentController extends Controller
@@ -22,7 +23,7 @@ class LecturerPaymentController extends Controller
         return view('admin.lecturer-payments.index', compact('lecturers', 'search'));
     }
 
-    public function show($lecturerId)
+    public function show(Request $request, $lecturerId)
     {
         $lecturer = Lecturer::findOrFail($lecturerId);
         $courses = Course::all();
@@ -31,7 +32,14 @@ class LecturerPaymentController extends Controller
             ->latest('date')
             ->get();
 
-        return view('admin.lecturer-payments.show', compact('lecturer', 'courses', 'payments'));
+        // Opened from the dashboard's Online / Physical figure: pre-fill the type and the hours since the last payment.
+        $prefill = null;
+        $type = $request->query('type');
+        if (array_key_exists((string) $type, LecturerClassCounts::TYPES)) {
+            $prefill = ['type' => $type] + LecturerClassCounts::forLecturer($lecturer)['types'][$type];
+        }
+
+        return view('admin.lecturer-payments.show', compact('lecturer', 'courses', 'payments', 'prefill'));
     }
 
     public function store(Request $request, $lecturerId)
@@ -46,12 +54,16 @@ class LecturerPaymentController extends Controller
             'rate_amount' => 'required|numeric|min:0',
             'total_payment' => 'required|numeric|min:0',
             'completed_payment' => 'nullable|numeric|min:0',
-            'paid_date' => 'nullable|date',
+            'paid_date' => 'required|date',
             'invoice_no' => 'nullable|string|max:255',
             'remarks' => 'nullable|string',
         ]);
 
-        $payment = LecturerPayment::create($request->except('course_ids') + ['lecturer_id' => $lecturerId]);
+        // an empty "Completed Payment" box means nothing paid yet (the column does not accept empty)
+        $payment = LecturerPayment::create(
+            ['completed_payment' => $request->input('completed_payment') ?? 0, 'lecturer_id' => $lecturerId]
+            + $request->except('course_ids')
+        );
         $payment->courses()->sync($request->course_ids);
 
         return back()->with('success', 'Payment record added!');
@@ -78,13 +90,13 @@ class LecturerPaymentController extends Controller
             'rate_amount' => 'required|numeric|min:0',
             'total_payment' => 'required|numeric|min:0',
             'completed_payment' => 'nullable|numeric|min:0',
-            'paid_date' => 'nullable|date',
+            'paid_date' => 'required|date',
             'invoice_no' => 'nullable|string|max:255',
             'remarks' => 'nullable|string',
         ]);
 
         $payment = LecturerPayment::findOrFail($id);
-        $payment->update($request->except('course_ids'));
+        $payment->update(['completed_payment' => $request->input('completed_payment') ?? 0] + $request->except('course_ids'));
         $payment->courses()->sync($request->course_ids);
 
         return $this->returnTo(route('admin.lecturer-payments.show', $payment->lecturer_id))

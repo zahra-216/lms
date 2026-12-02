@@ -1,7 +1,7 @@
 {{-- Dashboard card: classes held by each lecturer since the last payment (rules in App\Support\LecturerClassCounts) --}}
 <div class="card-box lc-card">
     <h3 class="section-title"><i class="bi bi-easel2 text-primary"></i> Lecturer classes</h3>
-    <p class="lc-note">Completed classes from the last paid date to one month later. Click a lecturer to open their payments.</p>
+    <p class="lc-note">Completed classes after the last paid date, up to today. Click Online or Physical to add a payment with the hours filled in.</p>
 
     @if ($lecturerClasses->isEmpty())
         <div class="empty-state"><i class="bi bi-person-workspace"></i>No lecturers yet.</div>
@@ -12,30 +12,26 @@
 
         <div class="lc-list">
             @foreach ($lecturerClasses as $row)
-                <a class="lc-item" href="{{ route('admin.lecturer-payments.show', $row['lecturer']->id) }}" data-name="{{ strtolower($row['lecturer']->name) }}">
-                    <span class="lc-name">{{ $row['lecturer']->name }}</span>
+                <div class="lc-item" data-name="{{ strtolower($row['lecturer']->name) }}">
+                    <a class="lc-name" href="{{ route('admin.lecturer-payments.show', $row['lecturer']->id) }}">{{ $row['lecturer']->name }}</a>
 
                     @foreach ($row['types'] as $type => $c)
-                        <span class="lc-line">
+                        <a class="lc-line" href="{{ route('admin.lecturer-payments.show', ['lecturerId' => $row['lecturer']->id, 'type' => $type]) }}"
+                           title="Add a {{ strtolower(\App\Support\LecturerClassCounts::TYPES[$type]) }} payment for {{ $row['lecturer']->name }}">
                             <span class="lc-type lc-{{ $type }}">{{ \App\Support\LecturerClassCounts::TYPES[$type] }}</span>
-                            <strong class="lc-count">{{ $c['count'] }}</strong>
-                            <span class="lc-period">
-                                @if ($c['from'])
-                                    {{ $c['from']->format($c['from']->year === $c['to']->year ? 'd M' : 'd M Y') }} - {{ $c['to']->format('d M Y') }}
-                                    @if ($c['after'])
-                                        <span class="lc-after">{{ $c['after'] }} more {{ $c['after'] === 1 ? 'class' : 'classes' }} after {{ $c['to']->format('d M') }}</span>
-                                    @endif
-                                @else
-                                    No payment yet
-                                @endif
+                            <span class="lc-figures">
+                                <span class="lc-nw"><strong>{{ $c['count'] }}</strong> {{ $c['count'] === 1 ? 'class' : 'classes' }}</span>
+                                <span class="lc-dot">·</span>
+                                <strong class="lc-nw">{{ \App\Support\LecturerClassCounts::hoursLabel($c['minutes']) }}</strong>
+                                <span class="lc-period">{{ $c['since'] ? 'since '.$c['since']->format('d M Y') : 'No payment yet' }}</span>
                             </span>
-                        </span>
+                        </a>
                     @endforeach
 
                     @if ($row['unmarked'])
                         <span class="lc-unmarked"><i class="bi bi-exclamation-circle"></i> {{ $row['unmarked'] }} {{ $row['unmarked'] === 1 ? 'class has' : 'classes have' }} no class type</span>
                     @endif
-                </a>
+                </div>
             @endforeach
         </div>
         <div class="lc-none text-muted" hidden>No lecturer matches.</div>
@@ -46,16 +42,19 @@
 <style>
     .lms-main .lc-note { font-size:12.5px; color:var(--muted); margin:-4px 0 12px; text-align:left !important; }
     .lc-list { max-height:460px; overflow-y:auto; }
-    .lc-item { display:block; padding:12px 14px; border:1px solid var(--line); border-radius:14px; background:var(--surface); color:var(--navy-900); text-decoration:none; margin-bottom:10px; transition:background .15s, border-color .15s; }
-    .lc-item:hover { background:var(--sky-soft); border-color:var(--sky); color:var(--navy-900); }
-    .lc-name { display:block; font-weight:700; font-size:14px; margin-bottom:6px; overflow-wrap:anywhere; }
-    .lc-line { display:flex; align-items:baseline; gap:10px; padding:3px 0; }
+    .lc-item { padding:12px 14px; border:1px solid var(--line); border-radius:14px; background:var(--surface); color:var(--navy-900); margin-bottom:10px; }
+    .lc-name { display:inline-block; font-weight:700; font-size:14px; margin-bottom:6px; overflow-wrap:anywhere; color:var(--navy-900); text-decoration:none; }
+    .lc-name:hover { color:var(--sky); text-decoration:underline; }
+    .lc-line { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px; padding:5px 6px; margin:0 -6px; border-radius:8px; color:var(--navy-900); text-decoration:none; transition:background .15s; }
+    .lc-line:hover { background:var(--sky-soft); color:var(--navy-900); }
     .lc-type { flex:0 0 68px; text-align:center; font-size:11px; font-weight:700; border-radius:6px; padding:3px 0; }
     .lc-online { background:#dbeafe; color:#1d4ed8; }
     .lc-physical { background:#fef3c7; color:#92400e; }
-    .lc-count { flex:0 0 28px; font-size:17px; text-align:right; }
-    .lc-period { font-size:12px; color:var(--muted); line-height:1.35; }
-    .lc-after { display:block; color:#b45309; font-weight:600; }
+    .lc-figures { flex:1 1 120px; font-size:13px; line-height:1.4; min-width:0; }
+    .lc-nw { white-space:nowrap; }
+    .lc-figures strong { font-size:15px; }
+    .lc-dot { color:var(--muted); margin:0 2px; }
+    .lc-period { display:block; font-size:12px; color:var(--muted); }
     .lc-unmarked { display:block; font-size:12px; color:#b91c1c; font-weight:600; margin-top:4px; }
 </style>
 @endpush
