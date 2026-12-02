@@ -73,7 +73,7 @@ table.lr-table tbody tr:hover { background:#eef2f9;
     
 
     <div class="card-box" style="margin-bottom:16px; padding:14px 20px;">
-        <input type="text" id="moduleSearch" class="form-control" placeholder="Search by module name or code...">
+        <input type="search" id="recordSearch" class="form-control" placeholder="Search records..." aria-label="Search records">
     </div>
 
     <div class="card-box">
@@ -99,10 +99,11 @@ table.lr-table tbody tr:hover { background:#eef2f9;
                     @php
                         $first = $group->first();
                         $modules = $group->pluck('subject')->filter()->unique('id')->values();
-                        $moduleSearchText = $modules->map(fn($s) => $s->code . ' ' . $s->name)->implode(' ');
                         $idsCsv = $group->pluck('id')->implode(',');
+                        // other ways of typing the date, so "2026-11-20" and "20/11/2026" match too
+                        $dateForms = $first->date ? \Carbon\Carbon::parse($first->date)->format('Y-m-d d/m/Y d-m-Y') : '';
                     @endphp
-                    <tr data-module="{{ strtolower($moduleSearchText) }}">
+                    <tr data-search-extra="{{ $dateForms }}">
                         <td class="module-list-cell">
                             @forelse($modules as $subj)
                                 {{ $subj->code }} - {{ $subj->name }}<br>
@@ -143,20 +144,37 @@ table.lr-table tbody tr:hover { background:#eef2f9;
                     </tr>
                 @empty
                     <tr><td colspan="11" class="text-center text-muted">No lecture records yet.</td></tr>
-                @endforelse
-            </tbody>
+                @endforelse            </tbody>
         </table>
         </div>
+        <p id="noRecordMatch" class="text-center text-muted mb-0 py-2" hidden>No records match your search.</p>
     </div>
 </div>
 @endsection
 @push('scripts')
 <script>
-document.getElementById('moduleSearch').addEventListener('input', function () {
-    const query = this.value.toLowerCase().trim();
-    document.querySelectorAll('table.lr-table tbody tr[data-module]').forEach(row => {
-        row.style.display = row.dataset.module.includes(query) ? '' : 'none';
+// Search every column of the table (not the edit / delete buttons). Not case sensitive; extra spaces are ignored.
+(function () {
+    const box = document.getElementById('recordSearch');
+    const rows = [...document.querySelectorAll('table.lr-table tbody tr[data-search-extra]')];
+    const none = document.getElementById('noRecordMatch');
+    const clean = s => s.toLowerCase().replace(/\s+/g, ' ');
+
+    rows.forEach(row => {
+        const cells = [...row.cells].slice(0, -1).map(td => td.textContent);
+        row.dataset.search = clean(cells.join(' ') + ' ' + row.dataset.searchExtra);
     });
-});
+
+    box.addEventListener('input', function () {
+        const query = clean(this.value).trim();
+        let shown = 0;
+        rows.forEach(row => {
+            const match = row.dataset.search.includes(query);
+            row.style.display = match ? '' : 'none';
+            if (match) shown++;
+        });
+        none.hidden = shown > 0 || rows.length === 0;
+    });
+})();
 </script>
 @endpush
