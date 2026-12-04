@@ -17,6 +17,8 @@ use Illuminate\Support\Collection;
  * - A lecturer never paid for a type: all their classes of that type up to today are counted.
  * - One class = one date and time slot of a lecturer, however many modules it covers (its hours count once).
  * - Only complete records count: lecturer, class type, date, start time, end time and content covered.
+ * - Complete classes with no type are reported as a warning, with the same rule, counted from the lecturer's
+ *   latest payment of either type (all of them when never paid).
  */
 class LecturerClassCounts
 {
@@ -82,11 +84,19 @@ class LecturerClassCounts
                 ];
             }
 
+            // Complete classes that cannot be counted because nobody chose Online or Physical. Same date rule:
+            // after the lecturer's latest payment of either type (no type = no type-specific date), up to today.
+            $lastAny = collect(array_keys(self::TYPES))
+                ->map(fn ($type) => $paid->get($lecturer->id.'|'.$type))
+                ->filter()
+                ->max();
+
             return [
                 'lecturer' => $lecturer,
                 'types' => $types,
-                // complete classes that cannot be counted because nobody chose Online or Physical
-                'unmarked' => $held->whereNotIn('class_type', array_keys(self::TYPES))->count(),
+                'unmarked' => $held->whereNotIn('class_type', array_keys(self::TYPES))
+                    ->filter(fn ($r) => ! $lastAny || substr((string) $r->date, 0, 10) > $lastAny)
+                    ->count(),
             ];
         });
     }
