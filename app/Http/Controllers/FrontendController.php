@@ -97,6 +97,9 @@ if ($courseId && $levelId) {
             'last_seen_at' => now()
         ]);
 
+        // Payment overdue check: may make the student inactive (or active again) before they reach the dashboard
+        \App\Support\PaymentOverdue::check($student);
+
         // Login Session (new session id after sign-in prevents session fixation)
         RateLimiter::clear($key);
         $request->session()->regenerate();

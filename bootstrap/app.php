@@ -31,6 +31,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'student.auth' => \App\Http\Middleware\EnsureStudentLoggedIn::class,
             'student.subject' => \App\Http\Middleware\EnsureStudentCanAccessSubject::class,
+            'student.active' => \App\Http\Middleware\EnsureStudentIsActive::class,
             'lecturer.subject' => \App\Http\Middleware\EnsureLecturerOwnsSubject::class,
         ]);
     })

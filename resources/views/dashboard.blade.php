@@ -18,6 +18,10 @@ Dashboard
     #calendar th { font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); background:transparent !important; padding:4px 0; border:0; }
     #calendar td { padding:8px 0; border-radius:10px; font-size:14px; }
     #calendar td.today { background:var(--brand-700); color:#fff; font-weight:700; }
+    .overdue-alert { display:flex; gap:12px; align-items:flex-start; background:#fef3c7; border:1px solid #fcd34d; color:#78350f; border-radius:14px; padding:14px 18px; margin-bottom:20px; font-size:14px; line-height:1.5; }
+    .overdue-alert > .bi { font-size:20px; margin-top:1px; }
+    .overdue-alert.is-blocked { background:#fee2e2; border-color:#fca5a5; color:#7f1d1d; }
+    .lms-main .overdue-alert span { text-align:left; }
 </style>
 @endpush
 
@@ -33,6 +37,32 @@ Dashboard
             </div>
         </div>
     </div>
+
+    {{-- Payment overdue warning (rules in App\Support\PaymentOverdue) --}}
+    @php
+        $blockedNow = $student->status !== 'active' && $student->status_reason === \App\Support\PaymentOverdue::REASON;
+    @endphp
+    @if ($overdue && ($overdue['stage'] !== 'ok' || $blockedNow))
+        <div class="overdue-alert {{ $student->status !== 'active' ? 'is-blocked' : '' }}" role="alert">
+            <i class="bi {{ $student->status !== 'active' ? 'bi-lock-fill' : 'bi-exclamation-triangle-fill' }}"></i>
+            <div>
+                <strong class="d-block">Payment overdue</strong>
+                <span class="d-block">
+                    {{ $overdue['last_paid'] ? 'Your last payment was on '.$overdue['last_paid']->format('d M Y').'.' : 'No payment has been recorded yet.' }}
+                    Balance due: <strong>{{ number_format($overdue['balance'], 2) }}</strong>.
+                </span>
+                <span class="d-block">
+                    @if ($student->status !== 'active')
+                        Access to your course materials is blocked. Please contact the campus admin office to settle the payment.
+                    @elseif ($overdue['allowed_until'])
+                        The campus has allowed access to your course materials until <strong>{{ $overdue['allowed_until']->format('d M Y') }}</strong>. Please settle the payment before then.
+                    @else
+                        Access to your course materials will be blocked after <strong>{{ $overdue['block_after']->format('d M Y') }}</strong>. Please settle the payment or contact the campus admin office.
+                    @endif
+                </span>
+            </div>
+        </div>
+    @endif
 
     <div class="row g-3 mb-4">
         <div class="col-12 col-md-4"><a href="{{ route('student.grades') }}" class="stat-card tile"><div class="stat-icon"><i class="bi bi-clipboard-data"></i></div> My Grades</a></div>

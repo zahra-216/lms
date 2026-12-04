@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Student;
 use App\Models\PaymentPlan;
 use App\Models\StudentPayment;
+use App\Support\PaymentOverdue;
 use Illuminate\Http\Request;
 
 class PaymentController extends Controller
@@ -66,6 +67,7 @@ class PaymentController extends Controller
             ['student_id' => $studentId],
             ['total_installments' => $request->total_installments, 'total_fee' => $request->total_fee]
         );
+        PaymentOverdue::check((int) $studentId);
 
         return back()->with('success', 'Payment plan saved!');
     }
@@ -81,6 +83,8 @@ class PaymentController extends Controller
         ]);
 
         StudentPayment::create($request->all() + ['student_id' => $studentId]);
+        // no longer overdue -> active again (only if the overdue check made them inactive)
+        PaymentOverdue::check((int) $studentId);
 
         return back()->with('success', 'Payment added!');
     }
@@ -103,6 +107,7 @@ class PaymentController extends Controller
 
         $payment = StudentPayment::findOrFail($id);
         $payment->update($request->all());
+        PaymentOverdue::check($payment->student_id);
 
         return $this->returnTo(route('admin.payments.show', $payment->student_id))
             ->with('success', 'Payment updated!');
@@ -113,6 +118,7 @@ class PaymentController extends Controller
         $payment = StudentPayment::findOrFail($id);
         $studentId = $payment->student_id;
         $payment->delete();
+        PaymentOverdue::check($studentId);
 
         return $this->returnTo(route('admin.payments.show', $studentId))
             ->with('success', 'Payment deleted!');

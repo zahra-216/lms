@@ -48,6 +48,8 @@ Dashboard
 
     <div class="row g-4">
         <div class="col-lg-8">
+            @include('admin.partials.overdue-payments')
+
             <div class="card-box">
                 <h3 class="section-title"><i class="bi bi-person-plus text-primary"></i> Recently added students</h3>
                 @if ($recentStudents->isEmpty())

@@ -63,13 +63,17 @@ class DashboardController extends Controller
             ->where('semester_id', $student->semester_id)
             ->first();
 
+        // payment overdue warning (null when there is no payment plan or nothing left to pay)
+        $overdue = \App\Support\PaymentOverdue::info($student);
+
         return view('dashboard', compact(
             'student',
             'course',
             'level',
             'semesters',
             'pendingAssignments',
-            'timetable'
+            'timetable',
+            'overdue'
         ));
     }
 

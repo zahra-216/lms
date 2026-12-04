@@ -23,6 +23,12 @@ class Student extends Authenticatable
         'photo',
         'qr_token',
         'status',
+        'status_reason',
+        'access_until',
+    ];
+
+    protected $casts = [
+        'access_until' => 'date',
     ];
 
     protected $hidden = [

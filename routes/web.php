@@ -254,7 +254,8 @@ Route::prefix('lecturer')->group(function () {
 |--------------------------------------------------------------------------
 */
 
-Route::prefix('student')->name('student.')->middleware(['student.auth', 'student.subject'])->group(function () {
+// student.active: students who are not active (for example payment overdue) cannot open module pages
+Route::prefix('student')->name('student.')->middleware(['student.auth', 'student.active', 'student.subject'])->group(function () {
 
     Route::get('/grades', [StudentStudentController::class, 'grades'])
         ->name('grades');
@@ -367,13 +368,13 @@ Route::prefix('student')->name('student.')->middleware(['student.auth', 'student
 // Not student-prefixed in URL - left top-level to preserve exact path
 Route::post('/assignment/submit', [AssignmentController::class, 'submit'])
     ->name('assignment.submit')
-    ->middleware('student.auth');
+    ->middleware(['student.auth', 'student.active']);
 Route::put('/assignment/submission/{submission}', [AssignmentController::class, 'updateSubmission'])
     ->name('assignment.submission.update')
-    ->middleware('student.auth');
+    ->middleware(['student.auth', 'student.active']);
 Route::delete('/assignment/submission/{submission}', [AssignmentController::class, 'destroySubmission'])
     ->name('assignment.submission.destroy')
-    ->middleware('student.auth');
+    ->middleware(['student.auth', 'student.active']);
 
 /*
 |--------------------------------------------------------------------------

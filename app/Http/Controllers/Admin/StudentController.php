@@ -110,7 +110,8 @@ class StudentController extends Controller
         $levels = Level::where('course_id', $student->course_id)
             ->where(fn ($q) => $q->where('is_active', true)->orWhere('id', $student->level_id))->get();
         $semesters = Semester::where('level_id', $student->level_id)->get();
-        return view('admin.students.edit', compact('student', 'courses', 'levels', 'semesters'));
+        $overdue = \App\Support\PaymentOverdue::info($student);
+        return view('admin.students.edit', compact('student', 'courses', 'levels', 'semesters', 'overdue'));
     }
 
     public function update(Request $request, $id)
@@ -134,7 +135,14 @@ class StudentController extends Controller
             'semester_id' => 'required|integer',
             'password' => 'nullable|string|min:6|confirmed',
             'status' => 'required|in:active,inactive,dropped',
+            'access_until' => 'nullable|date',
         ]);
+
+        // A status chosen by the admin is never switched back automatically by the payment overdue check
+        if ($student->status !== $request->status) {
+            $student->status_reason = null;
+        }
+        $student->access_until = $request->access_until ?: null;
 
         $student->registration_no = $request->registration_no;
         $student->name = $request->name;
