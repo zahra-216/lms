@@ -135,14 +135,7 @@ class StudentController extends Controller
             'semester_id' => 'required|integer',
             'password' => 'nullable|string|min:6|confirmed',
             'status' => 'required|in:active,inactive,dropped',
-            'access_until' => 'nullable|date',
         ]);
-
-        // A status chosen by the admin is never switched back automatically by the payment overdue check
-        if ($student->status !== $request->status) {
-            $student->status_reason = null;
-        }
-        $student->access_until = $request->access_until ?: null;
 
         $student->registration_no = $request->registration_no;
         $student->name = $request->name;

@@ -48,7 +48,8 @@ Dashboard
 
     <div class="row g-4">
         <div class="col-lg-8">
-            @include('admin.partials.overdue-payments')
+            @include('admin.partials.overdue-payments', ['level' => 'red', 'rows' => $overdueRed])
+            @include('admin.partials.overdue-payments', ['level' => 'yellow', 'rows' => $overdueYellow])
 
             <div class="card-box">
                 <h3 class="section-title"><i class="bi bi-person-plus text-primary"></i> Recently added students</h3>

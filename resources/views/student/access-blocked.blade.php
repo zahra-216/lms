@@ -20,16 +20,14 @@ Access blocked
     <div class="access-blocked">
         <div class="icon"><i class="bi bi-lock-fill"></i></div>
 
-        @if ($overdue || $student->status_reason === \App\Support\PaymentOverdue::REASON)
+        @if ($overdue)
             <h5>Payment overdue - course materials are blocked</h5>
             <p>Your payment is overdue, so you cannot open your modules, notes, videos, recordings, assignments, quizzes or marks right now.</p>
-            @if ($overdue)
-                <ul class="facts">
-                    <li><strong>Last payment:</strong> {{ $overdue['last_paid'] ? $overdue['last_paid']->format('d M Y') : 'No payment yet' }}</li>
-                    <li><strong>Balance due:</strong> {{ number_format($overdue['balance'], 2) }}</li>
-                </ul>
-            @endif
-            <p>Please contact the campus admin office to settle the payment. Access opens again once the payment is recorded.</p>
+            <ul class="facts">
+                <li><strong>Last payment:</strong> {{ $overdue['last_paid'] ? $overdue['last_paid']->format('d M Y') : 'No payment yet' }}</li>
+                <li><strong>Balance due:</strong> {{ number_format($overdue['balance'], 2) }}</li>
+            </ul>
+            <p>Please contact the campus admin office to settle the payment.</p>
         @else
             <h5>Course materials are blocked for your account</h5>
             <p>

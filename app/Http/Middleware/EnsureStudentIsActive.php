@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Students who are not active (Inactive, for example because of an overdue payment, or Dropped Out) cannot open
+ * Students who are not active (set to Inactive or Dropped Out by the admin) cannot open
  * anything that belongs to a module: module pages, notes, videos, recordings, assignments, quizzes, marks and
  * file downloads. Checked on the server, so typing the address or calling it from a script is blocked too.
  *
@@ -36,8 +36,10 @@ class EnsureStudentIsActive
             return $next($request);
         }
 
-        $overdue = $student->status_reason === PaymentOverdue::REASON ? PaymentOverdue::info($student) : null;
-        $message = $student->status_reason === PaymentOverdue::REASON
+        // payment message when the student also has an overdue payment (more than 1 month)
+        $overdue = PaymentOverdue::info($student);
+        $overdue = $overdue && $overdue['level'] !== 'ok' ? $overdue : null;
+        $message = $overdue
             ? 'Your payment is overdue, so access to course materials is blocked. Please contact the campus admin office.'
             : 'Access to course materials is blocked for your account. Please contact the campus admin office.';
 

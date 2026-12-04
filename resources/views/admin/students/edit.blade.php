@@ -17,6 +17,8 @@ Edit Student
 }
 .overdue-box .bi { margin-top:2px;
 }
+.overdue-box.is-red { background:#fee2e2; border-color:#fca5a5; color:#7f1d1d;
+}
 </style>
 @endpush
 @section('content')
@@ -118,32 +120,17 @@ Edit Student
                 <div class="form-text">Inactive and Dropped Out students cannot open their modules (notes, videos, recordings, assignments, quizzes, marks). They can still sign in and see the dashboard, payments and profile.</div>
             </div>
 
-            @if ($overdue && $overdue['stage'] !== 'ok')
-                <div class="overdue-box">
+            @if ($overdue && $overdue['level'] !== 'ok')
+                <div class="overdue-box is-{{ $overdue['level'] }}">
                     <i class="bi bi-exclamation-triangle-fill"></i>
                     <div>
-                        <strong>Payment overdue by {{ $overdue['days_overdue'] }} {{ $overdue['days_overdue'] === 1 ? 'day' : 'days' }}.</strong>
+                        <strong>Payment overdue - more than {{ $overdue['level'] === 'red' ? '2 months' : '1 month' }} ({{ $overdue['days_overdue'] }} {{ $overdue['days_overdue'] === 1 ? 'day' : 'days' }} overdue).</strong>
                         Last payment: {{ $overdue['last_paid'] ? $overdue['last_paid']->format('d M Y') : 'none (added '.$overdue['from']->format('d M Y').')' }}.
                         Balance due: {{ number_format($overdue['balance'], 2) }}.
-                        @if ($overdue['stage'] === 'blocked' && $student->status !== 'active')
-                            The student is over 2 months overdue, so their module pages are blocked.
-                        @elseif ($overdue['stage'] === 'blocked')
-                            The student is over 2 months overdue{{ $overdue['allowed_until'] ? ', but access is allowed until '.$overdue['allowed_until']->format('d M Y') : '; the daily check makes them Inactive' }}.
-                        @else
-                            Module pages will be blocked after {{ $overdue['block_after']->format('d M Y') }}.
-                        @endif
-                        To give them more time, set <em>Active</em> and an <em>Allow access until</em> date below.
+                        The status is not changed automatically: to block the student's modules, set the status to <em>Inactive</em>.
                     </div>
                 </div>
-            @elseif ($student->status_reason === \App\Support\PaymentOverdue::REASON)
-                <div class="overdue-box"><i class="bi bi-info-circle-fill"></i><div>This student was made Inactive automatically because their payment was overdue.</div></div>
             @endif
-
-            <div class="mb-3">
-                <label class="form-label">Allow access until <span class="text-muted fw-normal">(optional)</span></label>
-                <input type="date" name="access_until" class="form-control" value="{{ old('access_until', $student->access_until?->format('Y-m-d')) }}">
-                <div class="form-text">Up to and including this date, the payment overdue check does not change this student's status. Use it when a student asks for more time to pay. Leave empty for the normal rule.</div>
-            </div>
 
             <div class="mb-3 password-wrap">
                 <label class="form-label">New Password</label>

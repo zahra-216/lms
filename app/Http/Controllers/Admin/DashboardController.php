@@ -26,7 +26,8 @@ class DashboardController extends Controller
         return view('admin.dashboard', [
             'stats' => $stats,
             'lecturerClasses' => LecturerClassCounts::all(),
-            'overduePayments' => \App\Support\PaymentOverdue::overdue(),
+            'overdueRed' => \App\Support\PaymentOverdue::overdue('red'),
+            'overdueYellow' => \App\Support\PaymentOverdue::overdue('yellow'),
             'recentStudents' => Student::with('course')->latest()->take(6)->get(),
             'newSubmissions' => AssignmentSubmission::where('created_at', '>=', now()->subDays(7))->count(),
         ]);
