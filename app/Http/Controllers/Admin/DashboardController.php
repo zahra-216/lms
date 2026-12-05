@@ -26,6 +26,8 @@ class DashboardController extends Controller
         return view('admin.dashboard', [
             'stats' => $stats,
             'lecturerClasses' => LecturerClassCounts::all(),
+            'failedRecordings' => \App\Models\ZoomRecording::where('status', 'failed')
+                ->whereHas('meeting')->with('meeting')->orderByDesc('id')->get(),
             'overdueRed' => \App\Support\PaymentOverdue::overdue('red'),
             'overdueYellow' => \App\Support\PaymentOverdue::overdue('yellow'),
             'recentStudents' => Student::with('course')->latest()->take(6)->get(),

@@ -48,6 +48,7 @@ Dashboard
 
     <div class="row g-4">
         <div class="col-lg-8">
+            @include('admin.partials.failed-recordings')
             @include('admin.partials.overdue-payments', ['level' => 'red', 'rows' => $overdueRed])
             @include('admin.partials.overdue-payments', ['level' => 'yellow', 'rows' => $overdueYellow])
 
