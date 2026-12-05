@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Exceptions\ZoomDownloadDenied;
 use App\Models\Recording;
 use App\Models\ZoomRecording;
 use App\Support\YoutubeSettings;
@@ -108,7 +109,19 @@ class ZoomRecordingTransfer
         if (! $complete) {
             $this->enoughSpace($rec);
             $rec->update(['step' => 'downloading', 'session_uri' => null]);   // a new file needs a new upload session
-            $this->zoom->downloadRecording((string) $rec->download_url, $path);
+            try {
+                $this->zoom->downloadRecording((string) $rec->download_url, $path);
+            } catch (ZoomDownloadDenied $e) {
+                // the saved address was refused: ask Zoom for a new one and try once more
+                $fresh = app(ZoomRecordings::class)->freshDownloadUrl($meeting, $rec);
+
+                if (! $fresh) {
+                    throw $e;
+                }
+
+                $rec->update(['download_url' => $fresh]);
+                $this->zoom->downloadRecording($fresh, $path);
+            }
 
             if ($rec->file_size && filesize($path) !== (int) $rec->file_size) {
                 @unlink($path);

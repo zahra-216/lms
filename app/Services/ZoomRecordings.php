@@ -103,6 +103,27 @@ class ZoomRecordings
         return $this->ingest($meeting, $found['recording_files']);
     }
 
+    /**
+     * A new download address for one recording file, straight from Zoom's recordings list.
+     * The address in Zoom's "recording completed" message does not accept the LMS's Zoom key (Zoom says so),
+     * the one from the list does. Null when Zoom no longer lists that file.
+     */
+    public function freshDownloadUrl(ZoomMeeting $meeting, ZoomRecording $rec): ?string
+    {
+        // this class's own recording first, then the latest one of the meeting (a class that was stopped and started again)
+        foreach (array_unique([$meeting->zoom_uuid, null]) as $uuid) {
+            $found = $this->zoom->meetingRecordings($meeting->zoom_meeting_id, $uuid);
+
+            foreach ((array) ($found['recording_files'] ?? []) as $f) {
+                if ((string) ($f['id'] ?? '') === (string) $rec->file_id && ! empty($f['download_url'])) {
+                    return (string) $f['download_url'];
+                }
+            }
+        }
+
+        return null;
+    }
+
     /** Names for the video on YouTube and for the module pages. */
     public static function videoTitle(ZoomMeeting $meeting, ZoomRecording $rec, int $parts): string
     {

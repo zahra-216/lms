@@ -331,6 +331,10 @@ class ZoomService
                 Cache::forget(\App\Support\ZoomSettings::tokenCacheKey());
             }
 
+            if (in_array($response->status(), [401, 403], true)) {
+                throw new \App\Exceptions\ZoomDownloadDenied("Zoom would not let the LMS download the recording (error {$response->status()}). Check that the Zoom app has the recording permissions.");
+            }
+
             throw new RuntimeException("Zoom would not let the LMS download the recording (error {$response->status()}). Check that the Zoom app has the recording permissions.");
         }
     }
